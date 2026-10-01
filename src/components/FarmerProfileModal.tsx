@@ -1,0 +1,193 @@
+import React, { useState } from 'react';
+import { X, User, MapPin, Sprout, Shield, Check } from 'lucide-react';
+import { FarmerProfile } from '../types';
+import { DISTRICTS_KARNATAKA, CROPS_LIST } from '../data/schemesData';
+import { t } from '../data/translations';
+
+interface FarmerProfileModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  profile: FarmerProfile;
+  onSaveProfile: (newProfile: FarmerProfile) => void;
+  lang: 'en' | 'kn';
+}
+
+export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
+  isOpen,
+  onClose,
+  profile,
+  onSaveProfile,
+  lang
+}) => {
+  const [formData, setFormData] = useState<FarmerProfile>(profile);
+  const dict = t[lang];
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveProfile(formData);
+    onClose();
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-emerald-100">
+        <div className="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <User className="w-6 h-6 text-amber-300" />
+            <h3 className="text-lg font-bold">
+              {lang === 'kn' ? 'ರೈತನ ಪ್ರೊಫೈಲ್ ನವೀಕರಿಸಿ' : 'Update Farmer Profile'}
+            </h3>
+          </div>
+          <button onClick={onClose} className="p-1 hover:bg-emerald-700 rounded-lg transition">
+            <X className="w-5 h-5 text-emerald-200" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+          <p className="text-xs text-slate-500">
+            {lang === 'kn' 
+              ? 'ನಿಮ್ಮ ಜಮೀನು ಮತ್ತು ಬೆಳೆ ವಿವರಗಳನ್ನು ನವೀಕರಿಸುವುದರಿಂದ ನಿಮಗೆ ಅತ್ಯಂತ ಸೂಕ್ತವಾದ ಸಬ್ಸಿಡಿ ಹಾಗೂ ಯೋಜನೆಗಳು ಗೋಚರಿಸುತ್ತವೆ.'
+              : 'Updating your land and crop details helps filter the most relevant government schemes and subsidies.'}
+          </p>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* District */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {dict.district} (ಜಿಲ್ಲೆ)
+              </label>
+              <select
+                value={formData.district}
+                onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                {DISTRICTS_KARNATAKA.map((d) => (
+                  <option key={d} value={d}>{d}</option>
+                ))}
+              </select>
+            </div>
+
+            {/* Taluk */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {dict.taluk}
+              </label>
+              <input
+                type="text"
+                value={formData.taluk}
+                onChange={(e) => setFormData({ ...formData, taluk: e.target.value })}
+                placeholder="e.g. Nanjangud / ತಾಲ್ಲೂಕು"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {/* Crop */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-700 mb-1">
+              {dict.primaryCrop}
+            </label>
+            <select
+              value={formData.crop}
+              onChange={(e) => setFormData({ ...formData, crop: e.target.value })}
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+            >
+              {CROPS_LIST.map((c) => (
+                <option key={c} value={c}>{c}</option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Land Size */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {dict.landSize}
+              </label>
+              <input
+                type="number"
+                step="0.25"
+                min="0.1"
+                value={formData.landSize}
+                onChange={(e) => setFormData({ ...formData, landSize: parseFloat(e.target.value) || 1 })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Farmer Category */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {dict.category}
+              </label>
+              <select
+                value={formData.category}
+                onChange={(e) => setFormData({ ...formData, category: e.target.value as any })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                <option value="Small/Marginal">Small/Marginal (&lt; 5 acres) / ಸಣ್ಣ ಮತ್ತು ಅತಿ ಸಣ್ಣ</option>
+                <option value="Medium">Medium (5-10 acres) / ಮಧ್ಯಮ</option>
+                <option value="Large">Large (&gt; 10 acres) / ದೊಡ್ಡ ಹಿಡುವಳಿದಾರ</option>
+                <option value="Women Farmer">Women Farmer / ಮಹಿಳಾ ರೈತರು</option>
+                <option value="SC/ST">SC / ST Farmer / ಎಸ್‌ಸಿ / ಎಸ್‌ಟಿ ರೈತರು</option>
+                <option value="General">General / ಸಾಮಾನ್ಯ</option>
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Irrigation Type */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {dict.irrigationType} (ನೀರಾವರಿ)
+              </label>
+              <select
+                value={formData.irrigation}
+                onChange={(e) => setFormData({ ...formData, irrigation: e.target.value as any })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                <option value="Rainfed">Rainfed (ಮಳೆ ಆಶ್ರಿತ)</option>
+                <option value="Borewell">Borewell (ಬೋರ್‌ವೆಲ್)</option>
+                <option value="Canal">Canal (ಕಾಲುವೆ ನೀರಾವರಿ)</option>
+                <option value="Drip">Drip/Sprinkler (ಹನಿ ನೀರಾವರಿ)</option>
+              </select>
+            </div>
+
+            {/* Organic farming checkbox */}
+            <div className="flex items-center pt-6">
+              <label className="flex items-center space-x-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.organic}
+                  onChange={(e) => setFormData({ ...formData, organic: e.target.checked })}
+                  className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 border-slate-300"
+                />
+                <span className="text-sm font-medium text-slate-800">
+                  {lang === 'kn' ? 'ಸಾವಿರ / ಪ್ರಾಕೃತಿಕ ಕೃಷಿ ಮಾಡುತ್ತಿದ್ದೀರಾ?' : 'Practice Organic Farming?'}
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div className="pt-4 border-t border-slate-200 flex items-center justify-end space-x-3">
+            <button
+              type="button"
+              onClick={onClose}
+              className="px-4 py-2 border border-slate-300 text-slate-700 rounded-lg text-sm font-medium hover:bg-slate-50 transition"
+            >
+              {lang === 'kn' ? 'ರದ್ದುಮಾಡಿ' : 'Cancel'}
+            </button>
+            <button
+              type="submit"
+              className="flex items-center space-x-1.5 px-5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg text-sm font-bold shadow transition"
+            >
+              <Check className="w-4 h-4 text-amber-300" />
+              <span>{dict.saveProfile}</span>
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+};
