@@ -1,11 +1,14 @@
 export interface FarmerProfile {
   district: string;
   taluk: string;
+  town?: string;
+  village?: string;
   crop: string;
   landSize: number; // in acres
   category: 'Small/Marginal' | 'Medium' | 'Large' | 'Women Farmer' | 'SC/ST' | 'General';
   irrigation: 'Rainfed' | 'Borewell' | 'Canal' | 'Drip';
   organic: boolean;
+  photoUrl?: string;
 }
 
 export interface Scheme {
@@ -78,4 +81,3 @@ export interface NotificationItem {
   read: boolean;
   schemeId?: string;
 }
-

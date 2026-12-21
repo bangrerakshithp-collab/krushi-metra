@@ -1,5 +1,4 @@
-import React from 'react';
-import { Sprout, Globe, User, PhoneCall, LayoutDashboard, FileText, CheckCircle2, FolderKanban, Bot, TrendingUp } from 'lucide-react';
+import { Sprout, Globe, User, PhoneCall, LayoutDashboard, FileText, CheckCircle2, FolderKanban, Bot, TrendingUp, LogOut, Database } from 'lucide-react';
 import { FarmerProfile, NotificationItem } from '../types';
 import { NotificationDropdown } from './NotificationDropdown';
 import { t } from '../data/translations';
@@ -12,9 +11,11 @@ interface NavbarProps {
   profile: FarmerProfile;
   onOpenProfile: () => void;
   onOpenHelplines: () => void;
+  onOpenSupabaseModal: () => void;
   notifications: NotificationItem[];
   onMarkAllRead: () => void;
   onMarkAsRead: (id: string) => void;
+  onLogout: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -25,9 +26,11 @@ export const Navbar: React.FC<NavbarProps> = ({
   profile,
   onOpenProfile,
   onOpenHelplines,
+  onOpenSupabaseModal,
   notifications,
   onMarkAllRead,
-  onMarkAsRead
+  onMarkAsRead,
+  onLogout
 }) => {
   const dict = t[lang];
 
@@ -37,9 +40,8 @@ export const Navbar: React.FC<NavbarProps> = ({
     { id: 'eligibility', labelEn: dict.eligibility, labelKn: dict.eligibility, icon: CheckCircle2 },
     { id: 'documents', labelEn: dict.documents, labelKn: dict.documents, icon: FolderKanban },
     { id: 'tracker', labelEn: dict.tracker, labelKn: dict.tracker, icon: TrendingUp },
-    { id: 'ai', labelEn: dict.aiAdvisor, labelKn: dict.aiAdvisor, icon: Bot },
-    { id: 'portals', labelEn: dict.officialPortals, labelKn: dict.officialPortals, icon: Globe },
-    { id: 'mandi', labelEn: dict.mandiWeather, labelKn: dict.mandiWeather, icon: Sprout },
+    { id: 'ai', labelEn: 'AI Chat Board', labelKn: 'AI ಚಾಟ್ ಬೋರ್ಡ್', icon: Bot },
+    { id: 'applynow', labelEn: 'Apply Now', labelKn: 'ಅರ್ಜಿ ಸಲ್ಲಿಸಿ', icon: Globe }
   ];
 
   return (
@@ -66,8 +68,18 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
 
-          {/* Right Actions: Language Switcher, Helpline, Profile */}
+          {/* Right Actions: Language Switcher, Helpline, Profile, Logout */}
           <div className="flex items-center space-x-3">
+            {/* Supabase DB Connection Button */}
+            <button
+              onClick={onOpenSupabaseModal}
+              className="flex items-center space-x-1.5 bg-emerald-800 hover:bg-emerald-700 text-cyan-200 px-3 py-2 rounded-lg text-xs font-bold border border-cyan-600 transition shadow"
+              title="Supabase Database Settings"
+            >
+              <Database className="w-4 h-4 text-cyan-300" />
+              <span className="hidden xl:inline">Supabase DB</span>
+            </button>
+
             {/* Language Toggle Button */}
             <button
               onClick={() => setLang(lang === 'en' ? 'kn' : 'en')}
@@ -108,6 +120,16 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <p className="text-emerald-300 truncate max-w-[100px]">{profile.crop.split('/')[0]}</p>
               </div>
               <User className="w-4 h-4 text-emerald-300 ml-1" />
+            </button>
+
+            {/* Logout Button */}
+            <button
+              onClick={onLogout}
+              className="flex items-center space-x-1 bg-rose-800 hover:bg-rose-700 text-white px-3 py-2 rounded-xl text-xs font-bold transition shadow"
+              title="Logout"
+            >
+              <LogOut className="w-4 h-4" />
+              <span className="hidden sm:inline">{lang === 'kn' ? 'ಲಾಗೌಟ್' : 'Logout'}</span>
             </button>
           </div>
         </div>

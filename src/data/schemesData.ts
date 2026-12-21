@@ -6,14 +6,43 @@ export const DISTRICTS_KARNATAKA = [
   "Davanagere", "Dharwad", "Gadag", "Hassan", "Haveri",
   "Kalaburagi", "Kodagu", "Kolar", "Koppal", "Mandya",
   "Mysuru", "Raichur", "Ramanagara", "Shivamogga", "Tumakuru",
-  "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir", "Bagalkot"
+  "Udupi", "Uttara Kannada", "Vijayapura", "Yadgir", "Bagalkot", "Vijayanagara"
 ];
 
+export const KARNATAKA_DISTRICT_TALUKS: Record<string, string[]> = {
+  "Mysuru": ["Mysuru", "Nanjangud", "Hunsur", "K.R. Nagar", "H.D. Kote", "Periyapatna", "T. Narsipur"],
+  "Mandya": ["Mandya", "Maddur", "Malavalli", "Srirangapatna", "Pandavapura", "Nagamangala", "K.R. Pet"],
+  "Bengaluru Urban": ["Anekal", "Bengaluru South", "Bengaluru North", "Bengaluru East", "Yelahanka"],
+  "Bengaluru Rural": ["Devanahalli", "Doddaballapura", "Nelamangala", "Hoskote"],
+  "Belagavi": ["Belagavi", "Bailhongal", "Chikkodi", "Gokak", "Kagwad", "Khanapur", "Raybag", "Savadatti", "Ramdurg", "Athani", "Hukkeri"],
+  "Tumakuru": ["Tumakuru", "Gubbi", "Koratagere", "Madhugiri", "Pavagada", "Sira", "Tiptur", "Kunigal", "Challakere", "C.N. Halli"],
+  "Hassan": ["Hassan", "Arsikere", "Channarayapatna", "Belur", "Alur", "Sakleshpur", "Arkalgud"],
+  "Shivamogga": ["Shivamogga", "Bhadravathi", "Sagara", "Shikaripura", "Soraba", "Thirthahalli", "Hosanagara"],
+  "Dakshina Kannada": ["Mangaluru", "Bantwal", "Puttur", "Sullia", "Belthangady", "Moodbidri"],
+  "Dharwad": ["Dharwad", "Hubballi", "Navalgund", "Kundgol", "Kalghatgi"],
+  "Kalaburagi": ["Kalaburagi", "Aland", "Chincholi", "Chittapur", "Jevargi", "Sedam", "Afzalpur"],
+  "Ballari": ["Ballari", "Hospet", "Sandur", "Kudligi", "Siruguppa"],
+  "Vijayapura": ["Vijayapura", "Basavan Bagewadi", "Indi", "Muddebihal", "Sindgi"],
+  "Raichur": ["Raichur", "Manvi", "Sindhanur", "Devadurga", "Lingsugur"],
+  "Bidar": ["Bidar", "Bhalki", "Basavakalyan", "Humnabad", "Aurad"],
+  "Udupi": ["Udupi", "Karkala", "Kundapura", "Byndoor"],
+  "Uttara Kannada": ["Karwar", "Kumta", "Sirsi", "Siddapur", "Yellapur", "Haliyal", "Joida", "Bhatkal", "Ankola", "Dandeli"],
+  "Chikkamagaluru": ["Chikkamagaluru", "Kadur", "Koppa", "Narasimharajapura", "Sringeri", "Mudigere", "Ajjampura"],
+  "Chamarajanagar": ["Chamarajanagar", "Gundlupet", "Yelandur", "Kollegal"],
+  "Ramanagara": ["Ramanagara", "Channapatna", "Kanakapura", "Magadi"],
+  "Kolar": ["Kolar", "Bangarapet", "Malur", "Mulbagal", "Srinivaspur"],
+  "Kodagu": ["Madikeri", "Virajpet", "Somwarpet"],
+  "Koppal": ["Koppal", "Gangavathi", "Yelburga", "Kushtagi"],
+  "Gadag": ["Gadag-Betageri", "Ron", "Shirhatti", "Mundargi", "Nargund"],
+  "Haveri": ["Haveri", "Ranebennur", "Byadgi", "Hirekerur", "Shiggaon", "Savanur", "Rattihalli"],
+  "Chitradurga": ["Chitradurga", "Hiriyur", "Holalkere", "Hosadurga", "Molakalmuru", "Challakere"],
+  "Chikkaballapura": ["Chikkaballapura", "Bagepalli", "Gauribidanur", "Gudibanda", "Sidlaghatta", "Chintamani"],
+  "Yadgir": ["Yadgir", "Shorapur", "Shahpur", "Gurmitkal"],
+  "Bagalkot": ["Bagalkot", "Badami", "Hunagund", "Jamkhandi", "Mudhol", "Bilagi"],
+  "Vijayanagara": ["Hospet", "Harapanahalli", "Hagaribommanahalli", "Kotturu", "Hoovina Hadagali", "Kudligi"]
+};
+
 export const CROPS_LIST = [
-  "Ragi (Finger Millet) / ರಾಗಿ",
-  "Paddy (Rice) / ಭತ್ತ",
-  "Maize / ಜೋಳ",
-  "Cotton / ಹತ್ತಿ",
   "Sugarcane / ಕಬ್ಬು",
   "Arecanut / ಅಡಿಕೆ",
   "Coconut / ತೆಂಗು",

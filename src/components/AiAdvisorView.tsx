@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bot, Send, User, Sparkles, Sprout, HelpCircle } from 'lucide-react';
+import { Bot, Send, User, Sparkles, Sprout, HelpCircle, Volume2 } from 'lucide-react';
 import { ChatMessage, FarmerProfile } from '../types';
 import { t } from '../data/translations';
 
@@ -14,8 +14,8 @@ export const AiAdvisorView: React.FC<AiAdvisorViewProps> = ({ lang, profile }) =
       id: '1',
       sender: 'ai',
       text: lang === 'kn'
-        ? `ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಕಿಸಾನ್ AI ಸಹಾಯಕ. ${profile.district} ಜಿಲ್ಲೆಯಲ್ಲಿ ನಿಮ್ಮ ${profile.crop.split('/')[0]} ಬೆಳೆಗಾಗಿ ಯಾವ ಸರ್ಕಾರದ ಯೋಜನೆಗಳು ಅಥವಾ ಕೃಷಿ ಸಲಹೆ ಬೇಕು?`
-        : `Hello! I am your Kisan AI Assistant. What questions do you have about farming, subsidies, or schemes for your ${profile.crop.split('/')[0]} crops in ${profile.district}?`,
+        ? `ನಮಸ್ಕಾರ! ನಾನು ನಿಮ್ಮ ಕಿಸಾನ್ AI ಸಹಾಯಕ. ${profile.district} ಜಿಲ್ಲೆಯಲ್ಲಿ ನಿಮ್ಮ ${profile.crop.split('/')[0]} ಬೆಳೆಗಾಗಿ ಯಾವ ಸರ್ಕಾರದ ಯೋಜನೆಗಳು ಅಥವಾ ಕೃಷಿ ಸಲಹೆ ಬೇಕು? ನಮ್ಮ ವೆಬ್‌ಸೈಟ್‌ನ ಲಾಗಿನ್, ಸಬ್ಸಿಡಿಗಳು ಅಥವಾ ದಾಖಲೆಗಳ ಬಗ್ಗೆಯೂ ನೀವು ನನ್ನನ್ನು ಕೇಳಬಹುದು.`
+        : `Hello! I am your Kisan AI Assistant. What questions do you have about farming, subsidies, or our Kisan Sahayak web application for your ${profile.crop.split('/')[0]} crops in ${profile.district}?`,
       timestamp: new Date()
     }
   ]);
@@ -25,16 +25,26 @@ export const AiAdvisorView: React.FC<AiAdvisorViewProps> = ({ lang, profile }) =
   const dict = t[lang];
 
   const presetQuestions = lang === 'kn' ? [
+    'ಕಿಸಾನ್ ಸಹಾಯಕ ವೆಬ್ ಆಪ್ ಬಗ್ಗೆ ವಿವರಣೆ ನೀಡಿ',
     'ರೈತ ಸಿರಿ ಯೋಜನೆಗೆ ಅರ್ಜಿ ಸಲ್ಲಿಸುವುದು ಹೇಗೆ?',
-    'ಮೈಸೂರು ಭಾಗದಲ್ಲಿ ರಾಗಿ ಬೆಳೆಗೆ ಯಾವ ರಸಗೊಬ್ಬರ ಉತ್ತಮ?',
-    'PM-KISAN ಹಣ ಬಂದಿಲ್ಲ, ಏನು ಮಾಡಬೇಕು?',
-    'ಕೃಷಿ ಭಾಗ್ಯ ಹೊಂಡ ನಿರ್ಮಾಣಕ್ಕೆ ಸಬ್ಸಿಡಿ ಎಷ್ಟು?'
+    'ಲಾಗಿನ್ ಮಾಡಲು ಯಾವ ಆಯ್ಕೆಗಳಿವೆ?',
+    'ಮೈಸೂರು ಭಾಗದಲ್ಲಿ ರಾಗಿ ಬೆಳೆಗೆ ಉತ್ತಮ ಸಲಹೆ ನೀಡಿ'
   ] : [
+    'Explain the Kisan Sahayak web application features',
     'How do I apply for Raitha Siri millet incentive?',
-    'Best fertilizer schedule for Ragi in Karnataka?',
-    'Why has my PM-KISAN installment been delayed?',
-    'What is the subsidy amount for Krishi Bhagya farm ponds?'
+    'What are the login options available in the app?',
+    'Best fertilizer schedule for Ragi in Karnataka?'
   ];
+
+  const speakMessage = (text: string) => {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = lang === 'kn' ? 'kn-IN' : 'en-IN';
+      utterance.rate = 0.95;
+      window.speechSynthesis.speak(utterance);
+    }
+  };
 
   const handleSend = async (textToSend?: string) => {
     const query = textToSend || input;
@@ -59,13 +69,15 @@ export const AiAdvisorView: React.FC<AiAdvisorViewProps> = ({ lang, profile }) =
       });
       const data = await res.json();
 
+      const replyText = data.reply || (lang === 'kn' ? 'ಕ್ಷಮಿಸಿ, ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.' : 'Sorry, I could not process your query.');
       const aiMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
         sender: 'ai',
-        text: data.reply || (lang === 'kn' ? 'ಕ್ಷಮಿಸಿ, ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಾಗುತ್ತಿಲ್ಲ.' : 'Sorry, I could not process your query.'),
+        text: replyText,
         timestamp: new Date()
       };
       setMessages(prev => [...prev, aiMsg]);
+      speakMessage(replyText);
     } catch (err) {
       console.error(err);
       const errorMsg: ChatMessage = {
@@ -131,6 +143,16 @@ export const AiAdvisorView: React.FC<AiAdvisorViewProps> = ({ lang, profile }) =
                   isAi ? 'bg-slate-50 text-slate-800 border border-slate-200' : 'bg-emerald-700 text-white shadow-sm'
                 }`}>
                   <p className="whitespace-pre-wrap">{msg.text}</p>
+                  {isAi && (
+                    <button
+                      onClick={() => speakMessage(msg.text)}
+                      className="mt-2.5 flex items-center space-x-1 text-[11px] text-emerald-800 bg-emerald-100 hover:bg-emerald-200 px-2.5 py-1 rounded-lg font-bold transition"
+                      title="Read Aloud / ಧ್ವನಿ ಆಲಿಸಿ"
+                    >
+                      <Volume2 className="w-3.5 h-3.5 text-emerald-700" />
+                      <span>{lang === 'kn' ? 'ಧ್ವನಿ ಆಲಿಸಿ (Listen)' : 'Read Aloud'}</span>
+                    </button>
+                  )}
                 </div>
               </div>
             );

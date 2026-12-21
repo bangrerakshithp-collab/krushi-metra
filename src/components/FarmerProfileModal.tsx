@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { X, User, MapPin, Sprout, Shield, Check } from 'lucide-react';
+import { X, User, MapPin, Sprout, Shield, Check, Camera, Image as ImageIcon } from 'lucide-react';
 import { FarmerProfile } from '../types';
-import { DISTRICTS_KARNATAKA, CROPS_LIST } from '../data/schemesData';
+import { DISTRICTS_KARNATAKA, KARNATAKA_DISTRICT_TALUKS, CROPS_LIST } from '../data/schemesData';
 import { t } from '../data/translations';
 
 interface FarmerProfileModalProps {
@@ -19,10 +19,37 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
   onSaveProfile,
   lang
 }) => {
-  const [formData, setFormData] = useState<FarmerProfile>(profile);
+  const [formData, setFormData] = useState<FarmerProfile>({
+    ...profile,
+    town: profile.town || '',
+    village: profile.village || '',
+    photoUrl: profile.photoUrl || ''
+  });
   const dict = t[lang];
 
   if (!isOpen) return null;
+
+  const currentTaluks = KARNATAKA_DISTRICT_TALUKS[formData.district] || ["General Taluk"];
+
+  const handleDistrictChange = (newDistrict: string) => {
+    const taluksForDist = KARNATAKA_DISTRICT_TALUKS[newDistrict] || ["General Taluk"];
+    setFormData({
+      ...formData,
+      district: newDistrict,
+      taluk: taluksForDist[0] || ''
+    });
+  };
+
+  const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData(prev => ({ ...prev, photoUrl: reader.result as string }));
+      };
+      reader.readAsDataURL(file);
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -32,8 +59,8 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-emerald-100">
-        <div className="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-emerald-100 flex flex-col max-h-[90vh]">
+        <div className="bg-emerald-800 text-white px-6 py-4 flex items-center justify-between shrink-0">
           <div className="flex items-center space-x-2">
             <User className="w-6 h-6 text-amber-300" />
             <h3 className="text-lg font-bold">
@@ -45,22 +72,54 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[80vh] overflow-y-auto">
+        <form onSubmit={handleSubmit} className="p-6 space-y-4 overflow-y-auto flex-1">
           <p className="text-xs text-slate-500">
             {lang === 'kn' 
-              ? 'ನಿಮ್ಮ ಜಮೀನು ಮತ್ತು ಬೆಳೆ ವಿವರಗಳನ್ನು ನವೀಕರಿಸುವುದರಿಂದ ನಿಮಗೆ ಅತ್ಯಂತ ಸೂಕ್ತವಾದ ಸಬ್ಸಿಡಿ ಹಾಗೂ ಯೋಜನೆಗಳು ಗೋಚರಿಸುತ್ತವೆ.'
-              : 'Updating your land and crop details helps filter the most relevant government schemes and subsidies.'}
+              ? 'ನಿಮ್ಮ ಜಮೀನು, ಜಿಲ್ಲೆ, ತಾಲ್ಲೂಕು, ಗ್ರಾಮ ಹಾಗೂ ಪ್ರೊಫೈಲ್ ಫೋಟೋ ನವೀಕರಿಸಿ.'
+              : 'Update your district, taluk, village, town, and profile photo for personalized scheme matching.'}
           </p>
+
+          {/* Profile Picture Section */}
+          <div className="flex items-center space-x-4 p-4 bg-emerald-50 rounded-2xl border border-emerald-200">
+            <div className="relative w-16 h-16 rounded-full overflow-hidden bg-emerald-200 border-2 border-emerald-600 flex items-center justify-center shrink-0">
+              {formData.photoUrl ? (
+                <img src={formData.photoUrl} alt="Farmer" className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-8 h-8 text-emerald-700" />
+              )}
+            </div>
+            <div className="flex-1 space-y-1">
+              <label className="block text-xs font-bold text-emerald-900">
+                {lang === 'kn' ? 'ಪ್ರೊಫೈಲ್ ಫೋಟೋ (Profile Picture)' : 'Farmer Profile Photo'}
+              </label>
+              <div className="flex items-center space-x-2">
+                <label className="cursor-pointer px-3 py-1.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold shadow transition flex items-center space-x-1">
+                  <Camera className="w-3.5 h-3.5 text-amber-300" />
+                  <span>{lang === 'kn' ? 'ಫೋಟೋ ಅಪ್‌ಲೋಡ್' : 'Upload Photo'}</span>
+                  <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
+                </label>
+                {formData.photoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => setFormData(prev => ({ ...prev, photoUrl: '' }))}
+                    className="text-xs text-rose-600 hover:underline font-semibold"
+                  >
+                    {lang === 'kn' ? 'ತೆಗೆದುಹಾಕಿ' : 'Remove'}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {/* District */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {dict.district} (ಜಿಲ್ಲೆ)
+                {dict.district} (ಜಿಲ್ಲೆ)*
               </label>
               <select
                 value={formData.district}
-                onChange={(e) => setFormData({ ...formData, district: e.target.value })}
+                onChange={(e) => handleDistrictChange(e.target.value)}
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               >
                 {DISTRICTS_KARNATAKA.map((d) => (
@@ -72,13 +131,45 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
             {/* Taluk */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {dict.taluk}
+                {dict.taluk} (ತಾಲ್ಲೂಕು)*
+              </label>
+              <select
+                value={formData.taluk}
+                onChange={(e) => setFormData({ ...formData, taluk: e.target.value })}
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              >
+                {currentTaluks.map((t) => (
+                  <option key={t} value={t}>{t}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {/* Town / City */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {lang === 'kn' ? 'ಪಟ್ಟಣ / ನಗರ (Town / City)' : 'Town / City'}
               </label>
               <input
                 type="text"
-                value={formData.taluk}
-                onChange={(e) => setFormData({ ...formData, taluk: e.target.value })}
-                placeholder="e.g. Nanjangud / ತಾಲ್ಲೂಕು"
+                value={formData.town || ''}
+                onChange={(e) => setFormData({ ...formData, town: e.target.value })}
+                placeholder="e.g. Nanjangud Town"
+                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
+              />
+            </div>
+
+            {/* Village */}
+            <div>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                {lang === 'kn' ? 'ಗ್ರಾಮ (Village Name)' : 'Village Name'}
+              </label>
+              <input
+                type="text"
+                value={formData.village || ''}
+                onChange={(e) => setFormData({ ...formData, village: e.target.value })}
+                placeholder="e.g. Suttur Village"
                 className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-emerald-500 focus:outline-none"
               />
             </div>
@@ -87,7 +178,7 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
           {/* Crop */}
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              {dict.primaryCrop}
+              {dict.primaryCrop}*
             </label>
             <select
               value={formData.crop}
@@ -104,7 +195,7 @@ export const FarmerProfileModal: React.FC<FarmerProfileModalProps> = ({
             {/* Land Size */}
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                {dict.landSize}
+                {dict.landSize}*
               </label>
               <input
                 type="number"

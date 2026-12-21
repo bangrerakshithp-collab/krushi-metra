@@ -1,0 +1,13 @@
+district,taluk,crop,land_size,irrigation_type,category,scheme_id,label
+Mysuru,Nanjangud,Ragi (Finger Millet) / ರಾಗಿ,2.5,Rainfed,Small/Marginal,raitha-siri,1
+Mysuru,Nanjangud,Ragi (Finger Millet) / ರಾಗಿ,2.5,Rainfed,Small/Marginal,pm-kisan,1
+Mysuru,Nanjangud,Ragi (Finger Millet) / ರಾಗಿ,2.5,Rainfed,Small/Marginal,pm-kusum,0
+Belagavi,Chikkodi,Sugarcane / ಕಬ್ಬು,12.0,Canal,Large,pm-kusum,1
+Belagavi,Chikkodi,Sugarcane / ಕಬ್ಬು,12.0,Canal,Large,pm-kisan,1
+Belagavi,Chikkodi,Sugarcane / ಕಬ್ಬು,12.0,Canal,Large,raitha-siri,0
+Shivamogga,Sagara,Arecanut / ಅಡಿಕೆ,4.0,Borewell,Medium,krishi-bhagya,1
+Shivamogga,Sagara,Arecanut / ಅಡಿಕೆ,4.0,Borewell,Medium,pm-kisan,1
+Tumakuru,Sira,Paddy (Rice) / ಭತ್ತ,1.5,Rainfed,Small/Marginal,annadandagi,1
+Tumakuru,Sira,Paddy (Rice) / ಭತ್ತ,1.5,Rainfed,Small/Marginal,raitha-siri,0
+Mandya,Srirangapatna,Sugarcane / ಕಬ್ಬು,3.0,Canal,Small/Marginal,krishi-yantra-dhare,1
+Dakshina Kannada,Mangaluru,Arecanut / ಅಡಿಕೆ,2.0,Drip,Small/Marginal,krishi-bhagya,1

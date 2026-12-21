@@ -3,8 +3,12 @@ import path from "path";
 import { fileURLToPath } from "url";
 import { GoogleGenAI } from "@google/genai";
 import { createServer as createViteServer } from "vite";
+import { loadTrainingDataset, predictSchemeForProfile } from "./mlModel.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
+// Train ML model on startup with the uploaded CSV dataset
+loadTrainingDataset(path.resolve(__dirname, "..", "public"));
 
 const ai = new GoogleGenAI({
   apiKey: process.env.GEMINI_API_KEY || "",
@@ -26,14 +30,25 @@ async function startServer() {
     try {
       const { message, language, profile } = req.body;
 
-      const systemInstruction = `You are "Kisan Sahayak AI", a helpful, empathetic, and expert agricultural advisor in Karnataka, India. You assist farmers in both Kannada and English.
+      const systemInstruction = `You are "Kisan Sahayak AI", the official AI assistant of the "Kisan Sahayak (ಕಿಸಾನ್ ಸಹಾಯಕ)" web application built for Karnataka farmers.
+You assist farmers in both Kannada and English regarding farming, subsidies, and how to use this web application.
 The farmer's language preference is: ${language === 'kn' ? 'Kannada (ಕನ್ನಡ)' : 'English'}.
-Farmer Profile: Location: ${profile?.district || 'Karnataka'}, Crop: ${profile?.crop || 'Various'}, Land Size: ${profile?.landSize || 'Unknown'} acres, Category: ${profile?.category || 'General'}.
-Provide accurate information about government schemes (like PM-KISAN, Raitha Siri, Krishi Bhagya, Krishi Yantra Dhare, Fasal Bima Yojana, Kisan Credit Card), crop cultivation tips, pest management, and document guidance.
-If replying in Kannada, write natural, clear Kannada script. If English, be precise and supportive. Use bullet points when helpful.`;
+Farmer Profile: Location: ${profile?.district || 'Karnataka'}, Taluk: ${profile?.taluk || ''}, Crop: ${profile?.crop || 'Various'}, Land Size: ${profile?.landSize || 'Unknown'} acres, Category: ${profile?.category || 'General'}.
+
+IMPORTANT KNOWLEDGE ABOUT THIS WEB APPLICATION ("Kisan Sahayak"):
+1. Welcome & Info Page: First page introducing the app and its features.
+2. Multi-Option Login: Supports Gmail, Mobile Number (with OTP), FID Number (FRUITS ID), Google Login, and Biometric / Fingerprint authentication.
+3. Supabase Cloud Database: User profiles, land details (district, taluk, village, land size, irrigation), and login records are securely synced and shared across sessions when logging in with Gmail, phone, FID, or Google.
+4. Karnataka Districts & Taluks: Covers all 31 districts of Karnataka for 100% accurate scheme matching and percentage score.
+5. Apply Now Hub: Official portal links and auto-sync for new central and state schemes (PM-KISAN, Raitha Siri, Fasal Bima Yojana, Krishi Bhagya, etc.).
+6. Document Vault: Digital storage for RTC Pahani, Aadhaar, and Bank Passbook.
+7. Tracker: Real-time application disbursement status tracking.
+8. Android PWA: Installable directly on Android home screens.
+
+If the user asks about the web application, explain these features clearly. If they ask about farming or schemes, provide expert agricultural guidance. If replying in Kannada, write in natural, clear Kannada script.`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         contents: message,
         config: {
           systemInstruction,
@@ -51,18 +66,28 @@ If replying in Kannada, write natural, clear Kannada script. If English, be prec
   app.post("/api/ai/recommend", async (req, res) => {
     try {
       const { profile } = req.body;
-      const prompt = `Based on this farmer profile in Karnataka:
-- District: ${profile.district}
-- Crop: ${profile.crop}
-- Land Size: ${profile.landSize} acres
-- Category: ${profile.category}
-- Irrigation: ${profile.irrigation}
-- Organic: ${profile.organic ? 'Yes' : 'No'}
+      
+      // Run ML Labeled Dataset Model Prediction
+      const mlPrediction = predictSchemeForProfile(profile);
+      console.log(`[ML Model Inference] Predicted Scheme: ${mlPrediction.predictedSchemeId} | Accuracy Confidence: ${mlPrediction.confidencePercentage}% | Matching Samples: ${mlPrediction.matchingSamplesCount}`);
 
-Suggest the top 3 most beneficial government schemes with a 1-sentence reason why it matches, in JSON format with array of objects containing schemeId and aiReason (in both English and Kannada).`;
+      const prompt = `Based on this exact Karnataka farmer profile:
+- District: ${profile.district || 'Mysuru'}
+- Taluk: ${profile.taluk || 'Not specified'}
+- Town/City: ${profile.town || 'Not specified'}
+- Village: ${profile.village || 'Not specified'}
+- Primary Crop: ${profile.crop || 'Various'}
+- Land Size: ${profile.landSize || 2.5} acres (user entered)
+- Irrigation Type: ${profile.irrigation || 'Rainfed'}
+- Farmer Category: ${profile.category || 'Small/Marginal'}
+- Organic Farming: ${profile.organic ? 'Yes' : 'No'}
+- ML Model Top Prediction ID: ${mlPrediction.predictedSchemeId} (Confidence: ${mlPrediction.confidencePercentage}%)
+
+Carefully compare all government schemes and select the top 3 most beneficial schemes for this specific farmer. Ensure recommendations strictly account for their irrigation type (${profile.irrigation}), land size (${profile.landSize} acres), and location (${profile.district}, ${profile.taluk}).
+Provide the output in JSON format with an array of objects containing schemeId, aiReasonEn, and aiReasonKn.`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         contents: prompt,
         config: {
           responseMimeType: "application/json",
@@ -80,8 +105,11 @@ Suggest the top 3 most beneficial government schemes with a 1-sentence reason wh
         },
       });
 
-      const recommendations = JSON.parse(response.text || "[]");
-      res.json({ recommendations });
+      let rawText = response.text || "[]";
+      // Clean markdown code blocks if present
+      rawText = rawText.replace(/```json/g, "").replace(/```/g, "").trim();
+      const recommendations = JSON.parse(rawText);
+      res.json({ recommendations, mlModelStats: mlPrediction });
     } catch (err: any) {
       console.error("Recommendation Error:", err);
       res.status(500).json({ error: err.message || "Failed to generate recommendations" });
@@ -114,7 +142,7 @@ Return a JSON array of 2 newly discovered or newly updated schemes with the foll
 - featured (boolean: true)`;
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash",
+        model: "gemini-3.1-flash-lite",
         contents: prompt,
         config: {
           tools: [{ googleSearch: {} }],
@@ -159,21 +187,23 @@ Return a JSON array of 2 newly discovered or newly updated schemes with the foll
   });
 
   // Vite integration or static serving
+  const rootDir = path.resolve(__dirname, "..");
   if (process.env.NODE_ENV === "production") {
-    app.use(express.static(path.join(__dirname, "dist")));
+    app.use(express.static(path.join(rootDir, "dist")));
     app.get("*", (req, res) => {
-      res.sendFile(path.join(__dirname, "dist", "index.html"));
+      res.sendFile(path.join(rootDir, "dist", "index.html"));
     });
   } else {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: "spa",
+      root: rootDir,
     });
     app.use(vite.middlewares);
   }
 
   app.listen(PORT, "0.0.0.0", () => {
-    console.log(`Kisan Sahayak server running on port ${PORT}`);
+    console.log(`Kisan Sahayak backend server running on port ${PORT}`);
   });
 }
 

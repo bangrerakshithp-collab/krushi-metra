@@ -1,0 +1,51 @@
+district,taluk,crop,landSize,category,irrigation,organic,schemeId
+Dharwad,Kalghatgi,Groundnut,3.0,Marginal,Rainfed,false,SCH-09
+Dharwad,Navalgund,Ragi,1.5,Marginal,Rainfed,true,SCH-10
+Kalaburagi,Chincholi,Vegetables,3.0,Marginal,Rainfed,true,SCH-04
+Raichur,Manvi,Paddy,0.6,ST,Rainfed,false,SCH-06
+Ballari,Hospet,Cotton,7.7,General,Rainfed,false,SCH-07
+Raichur,Devadurga,Chilli,1.5,OBC,Drip,false,SCH-05
+Chikkamagaluru,Sringeri,Onion,2.6,Small,Drip,false,SCH-05
+Shivamogga,Thirthahalli,Bengal Gram,4.6,Small,Rainfed,false,SCH-07
+Hassan,Channarayapatna,Coconut,4.1,OBC,Borewell,false,SCH-03
+Ballari,Hospet,Millets,0.9,SC,Rainfed,true,SCH-04
+Dharwad,Kalghatgi,Ragi,1.6,Marginal,Rainfed,false,SCH-01
+Shivamogga,Thirthahalli,Sunflower,5.0,Small,Sprinkler,false,SCH-09
+Mandya,Maddur,Mango,8.9,General,Drip,false,SCH-08
+Chikkamagaluru,Koppa,Groundnut,1.5,SC,Rainfed,false,SCH-06
+Vijayapura,Muddebihal,Ragi,2.1,SC,Rainfed,false,SCH-06
+Kalaburagi,Aland,Sugarcane,2.4,OBC,Canal,false,SCH-02
+Belagavi,Bailhongal,Soybean,3.3,General,Sprinkler,false,SCH-09
+Tumakuru,Madhugiri,Paddy,1.6,Marginal,Rainfed,false,SCH-01
+Vijayapura,Basavana Bagewadi,Ragi,2.4,Small,Borewell,true,SCH-04
+Ballari,Kurugodu,Tomato,3.3,General,Sprinkler,false,SCH-05
+Ballari,Sandur,Paddy,0.5,Small,Rainfed,false,SCH-01
+Dharwad,Kalghatgi,Groundnut,3.7,Marginal,Sprinkler,false,SCH-09
+Mandya,Malavalli,Areca,9.1,General,Borewell,false,SCH-03
+Ballari,Siruguppa,Coconut,7.8,General,Drip,false,SCH-03
+Vijayapura,Indi,Sugarcane,2.2,General,Canal,false,SCH-02
+Tumakuru,Kunigal,Tur,7.8,OBC,Rainfed,false,SCH-07
+Ballari,Hospet,Chilli,2.8,OBC,Sprinkler,false,SCH-05
+Hassan,Channarayapatna,Ragi,1.7,Small,Rainfed,false,SCH-01
+Ballari,Kurugodu,Coffee,7.9,General,Drip,false,SCH-03
+Shivamogga,Sagar,Paddy,3.7,OBC,Borewell,false,SCH-02
+Raichur,Devadurga,Jowar,1.8,Small,Borewell,true,SCH-10
+Chikkamagaluru,Kadur,Tur,2.0,OBC,Rainfed,false,SCH-07
+Tumakuru,Madhugiri,Areca,4.1,OBC,Borewell,false,SCH-03
+Chikkamagaluru,Koppa,Vegetables,1.0,Marginal,Borewell,true,SCH-04
+Mandya,Maddur,Tomato,3.6,General,Drip,false,SCH-05
+Dharwad,Kalghatgi,Cotton,2.4,General,Rainfed,false,SCH-07
+Shivamogga,Sagar,Millets,1.2,Women,Rainfed,true,SCH-10
+Mysuru,Hunsur,Jowar,4.3,Small,Rainfed,true,SCH-10
+Ballari,Siruguppa,Ragi,0.8,ST,Rainfed,false,SCH-06
+Vijayapura,Muddebihal,Paddy,3.1,General,Canal,false,SCH-02
+Vijayapura,Indi,Pomegranate,7.4,OBC,Drip,false,SCH-08
+Mysuru,Hunsur,Jowar,0.6,Small,Rainfed,false,SCH-01
+Mandya,Srirangapatna,Mango,4.8,General,Drip,true,SCH-08
+Dharwad,Kundgol,Grapes,8.5,Small,Drip,false,SCH-08
+Vijayapura,Basavana Bagewadi,Millets,0.8,Women,Borewell,true,SCH-10
+Raichur,Devadurga,Pomegranate,3.7,OBC,Drip,true,SCH-08
+Kalaburagi,Jewargi,Maize,4.4,General,Borewell,false,SCH-02
+Tumakuru,Madhugiri,Paddy,1.5,SC,Rainfed,false,SCH-06
+Mysuru,T. Narasipura,Ragi,1.5,Small,Rainfed,true,SCH-04
+Tumakuru,Sira,Sunflower,1.3,Small,Sprinkler,false,SCH-09

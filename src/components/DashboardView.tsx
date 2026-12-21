@@ -2,6 +2,7 @@ import React from 'react';
 import { Sprout, CheckCircle2, FileText, TrendingUp, ArrowRight, ShieldCheck, CloudSun, MapPin, ExternalLink, Calendar } from 'lucide-react';
 import { FarmerProfile, Scheme, DocumentItem, MandiPrice } from '../types';
 import { VoiceAssistantBar } from './VoiceAssistantBar';
+import { AiRecommendationWidget } from './AiRecommendationWidget';
 import { t } from '../data/translations';
 
 interface DashboardViewProps {
@@ -27,8 +28,17 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
 }) => {
   const dict = t[lang];
 
-  // Filter featured or matched schemes
-  const featuredSchemes = schemes.filter(s => s.featured);
+  // Filter matched schemes dynamically based on farmer profile (crop, category, district)
+  const featuredSchemes = schemes.filter(s => {
+    const cropLower = profile.crop.toLowerCase();
+    const titleLower = (s.titleEn + ' ' + s.descriptionEn + ' ' + s.tags.join(' ')).toLowerCase();
+    
+    // Check if scheme matches crop or category or is general featured
+    const matchesCrop = cropLower.includes('ragi') || cropLower.includes('millet') ? titleLower.includes('ragi') || titleLower.includes('millet') || titleLower.includes('raitha') : true;
+    const matchesCategory = s.category === 'Central' || s.category === 'State' || s.category === 'Financial' || s.category === 'Insurance';
+    
+    return s.featured || matchesCrop || matchesCategory;
+  }).slice(0, 3);
   const pendingDocsCount = documents.filter(d => d.status === 'pending').length;
 
   return (
@@ -74,6 +84,14 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           </div>
         </div>
       </div>
+
+      {/* AI Recommendation Engine Widget */}
+      <AiRecommendationWidget
+        lang={lang}
+        profile={profile}
+        schemes={schemes}
+        onSelectScheme={onSelectScheme}
+      />
 
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
@@ -142,70 +160,30 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
         </div>
       </div>
 
-      {/* Weather & Mandi quick preview */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Weather Card */}
-        <div className="bg-gradient-to-br from-blue-600 to-indigo-800 text-white p-6 rounded-3xl shadow-md flex flex-col justify-between">
-          <div className="flex items-center justify-between mb-4">
-            <div className="flex items-center space-x-2">
-              <CloudSun className="w-7 h-7 text-amber-300" />
-              <div>
-                <h3 className="font-bold text-sm">{profile.district} Weather</h3>
-                <p className="text-xs text-blue-200">Karnataka Agro Advisory</p>
-              </div>
+      {/* Weather Card */}
+      <div className="bg-gradient-to-br from-blue-600 to-indigo-800 text-white p-6 rounded-3xl shadow-md flex flex-col justify-between">
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center space-x-2">
+            <CloudSun className="w-7 h-7 text-amber-300" />
+            <div>
+              <h3 className="font-bold text-sm">{profile.district} Weather</h3>
+              <p className="text-xs text-blue-200">Karnataka Agro Advisory</p>
             </div>
-            <span className="text-xs bg-blue-500/50 px-2.5 py-1 rounded-full text-blue-100 font-semibold">
-              Normal Monsoon
-            </span>
           </div>
-          <div className="my-2">
-            <div className="flex items-baseline space-x-2">
-              <span className="text-4xl font-extrabold">28°C</span>
-              <span className="text-xs text-blue-200">Partly Cloudy</span>
-            </div>
-            <p className="text-xs text-blue-100 mt-2">
-              {lang === 'kn' 
-                ? 'ಸಲಹೆ: ಮುಂದಿನ 3 ದಿನಗಳಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. ಕಟಾವು ಮಾಡಿದ ಧಾನ್ಯಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಿ.'
-                : 'Advisory: Light rainfall expected in 3 days. Store harvested Ragi/Paddy securely.'}
-            </p>
-          </div>
-          <button 
-            onClick={() => setActiveTab('mandi')}
-            className="mt-4 text-xs font-bold text-amber-300 hover:underline flex items-center space-x-1"
-          >
-            <span>{lang === 'kn' ? 'ಸಂಪೂರ್ಣ ಹವಾಮಾನ & ಮಾರುಕಟ್ಟೆ ವೀಕ್ಷಿಸಿ' : 'View Full Mandi & Weather'}</span>
-            <ArrowRight className="w-3.5 h-3.5" />
-          </button>
+          <span className="text-xs bg-blue-500/50 px-2.5 py-1 rounded-full text-blue-100 font-semibold">
+            Normal Monsoon
+          </span>
         </div>
-
-        {/* Top Mandi Prices */}
-        <div className="lg:col-span-2 bg-white p-6 rounded-3xl shadow-sm border border-slate-200">
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-slate-900 text-sm flex items-center space-x-2">
-              <Sprout className="w-4 h-4 text-emerald-600" />
-              <span>{dict.liveMandiPrices}</span>
-            </h3>
-            <button 
-              onClick={() => setActiveTab('mandi')}
-              className="text-xs font-semibold text-emerald-700 hover:underline"
-            >
-              {lang === 'kn' ? 'ಎಲ್ಲಾ ಮಾರುಕಟ್ಟೆಗಳು' : 'View All APMCs'}
-            </button>
+        <div className="my-2">
+          <div className="flex items-baseline space-x-2">
+            <span className="text-4xl font-extrabold">28°C</span>
+            <span className="text-xs text-blue-200">Partly Cloudy</span>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {mandiPrices.slice(0, 4).map((m, idx) => (
-              <div key={idx} className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-xs text-slate-900">{lang === 'kn' ? m.cropKn : m.cropEn}</p>
-                  <p className="text-[10px] text-slate-500">{lang === 'kn' ? m.marketKn : m.marketEn}</p>
-                </div>
-                <div className="text-right">
-                  <p className="font-extrabold text-sm text-emerald-700">₹{m.pricePerQuintal.toLocaleString()}</p>
-                  <p className="text-[10px] text-slate-400">per Quintal</p>
-                </div>
-              </div>
-            ))}
-          </div>
+          <p className="text-xs text-blue-100 mt-2">
+            {lang === 'kn' 
+              ? 'ಸಲಹೆ: ಮುಂದಿನ 3 ದಿನಗಳಲ್ಲಿ ಮಳೆಯ ಮುನ್ಸೂಚನೆ ಇದೆ. ಕಟಾವು ಮಾಡಿದ ಧಾನ್ಯಗಳನ್ನು ಸುರಕ್ಷಿತವಾಗಿರಿಸಿ.'
+              : 'Advisory: Light rainfall expected in 3 days. Store harvested crops securely.'}
+          </p>
         </div>
       </div>
 

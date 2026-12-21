@@ -1,5 +1,5 @@
 {
-  "name": "Kisan Sahayak - Karnataka Farmer Portal",
+  "name": "Kisan Sahayak - Karnataka Farmer ",
   "description": "Smart government scheme finder, eligibility checker, document checklist, deadlines, tracking, and AI advisor for Karnataka farmers in Kannada and English.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

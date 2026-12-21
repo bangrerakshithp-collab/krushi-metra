@@ -1,12 +1,15 @@
 import React, { useState } from 'react';
 import { Navbar } from './components/Navbar';
+import { AndroidInstallBanner } from './components/AndroidInstallBanner';
+import { InfoPageView } from './components/InfoPageView';
+import { LoginView } from './components/LoginView';
 import { DashboardView } from './components/DashboardView';
 import { SchemesView } from './components/SchemesView';
 import { DocumentVaultView } from './components/DocumentVaultView';
 import { TrackerView } from './components/TrackerView';
 import { AiAdvisorView } from './components/AiAdvisorView';
 import { MandiWeatherView } from './components/MandiWeatherView';
-import { OfficialPortalsView } from './components/OfficialPortalsView';
+import { ApplyNowView } from './components/ApplyNowView';
 import { SchemeDetailModal } from './components/SchemeDetailModal';
 import { EligibilityCheckerModal } from './components/EligibilityCheckerModal';
 import { FarmerProfileModal } from './components/FarmerProfileModal';
@@ -15,8 +18,14 @@ import { HelplinesModal } from './components/HelplinesModal';
 import { FarmerProfile, Scheme, DocumentItem, ApplicationRecord, NotificationItem } from './types';
 import { SCHEMES_DATABASE, INITIAL_DOCUMENTS, MANDI_PRICES_KARNATAKA } from './data/schemesData';
 import { playNotificationSound } from './utils/sound';
+import { SupabaseModal } from './components/SupabaseModal';
+import { upsertFarmerProfileToSupabase, fetchFarmerProfileFromSupabase } from './utils/supabaseClient';
 
 export default function App() {
+  // Auth & Page flow state: 'info' -> 'login' -> 'app'
+  const [authStage, setAuthStage] = useState<'info' | 'login' | 'app'>('info');
+  const [loginDetails, setLoginDetails] = useState<{ method: string; identifier: string } | null>(null);
+
   const [lang, setLang] = useState<'en' | 'kn'>('kn');
   const [activeTab, setActiveTab] = useState<string>('dashboard');
 
@@ -111,6 +120,25 @@ export default function App() {
   const [selectedSchemeForEligibility, setSelectedSchemeForEligibility] = useState<Scheme | null>(null);
   const [isProfileOpen, setIsProfileOpen] = useState<boolean>(false);
   const [isHelplinesOpen, setIsHelplinesOpen] = useState<boolean>(false);
+  const [isSupabaseModalOpen, setIsSupabaseModalOpen] = useState<boolean>(false);
+
+  const handleLoginSuccess = async (method: string, identifier: string) => {
+    setLoginDetails({ method, identifier });
+    const remote = await fetchFarmerProfileFromSupabase(identifier);
+    if (remote) {
+      setProfile(remote);
+    } else {
+      await upsertFarmerProfileToSupabase(identifier, method, profile);
+    }
+    setAuthStage('app');
+  };
+
+  const handleSaveProfile = async (newProf: FarmerProfile) => {
+    setProfile(newProf);
+    const ident = loginDetails?.identifier || 'default-farmer';
+    const meth = loginDetails?.method || 'Mobile';
+    await upsertFarmerProfileToSupabase(ident, meth, newProf);
+  };
 
   // Handlers
   const handleToggleDocStatus = (docId: string) => {
@@ -124,7 +152,6 @@ export default function App() {
   };
 
   const handleApplyScheme = (scheme: Scheme) => {
-    // Check if already applied
     const exists = applications.some(a => a.schemeId === scheme.id);
     const refNo = `KA-${scheme.id.toUpperCase()}-${Math.floor(10000 + Math.random() * 90000)}`;
     if (!exists) {
@@ -163,8 +190,25 @@ export default function App() {
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, read: true } : n));
   };
 
+  // 1. First Page: Information Page
+  if (authStage === 'info') {
+    return <InfoPageView lang={lang} onProceedToLogin={() => setAuthStage('login')} />;
+  }
+
+  // 2. Second Page: Login Page
+  if (authStage === 'login') {
+    return (
+      <LoginView
+        lang={lang}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+  }
+
+  // 3. Main App Dashboard & Views
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 font-sans">
+      <AndroidInstallBanner lang={lang} />
       <Navbar
         lang={lang}
         setLang={setLang}
@@ -173,9 +217,11 @@ export default function App() {
         profile={profile}
         onOpenProfile={() => setIsProfileOpen(true)}
         onOpenHelplines={() => setIsHelplinesOpen(true)}
+        onOpenSupabaseModal={() => setIsSupabaseModalOpen(true)}
         notifications={notifications}
         onMarkAllRead={handleMarkAllRead}
         onMarkAsRead={handleMarkAsRead}
+        onLogout={() => setAuthStage('info')}
       />
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -196,6 +242,7 @@ export default function App() {
           <SchemesView
             lang={lang}
             schemes={schemes}
+            profile={profile}
             onSelectScheme={(s) => setSelectedSchemeForDetail(s)}
             onStartEligibility={(s) => setSelectedSchemeForEligibility(s)}
           />
@@ -205,6 +252,7 @@ export default function App() {
           <SchemesView
             lang={lang}
             schemes={schemes}
+            profile={profile}
             onSelectScheme={(s) => setSelectedSchemeForDetail(s)}
             onStartEligibility={(s) => setSelectedSchemeForEligibility(s)}
           />
@@ -234,8 +282,8 @@ export default function App() {
           />
         )}
 
-        {activeTab === 'portals' && (
-          <OfficialPortalsView
+        {activeTab === 'applynow' && (
+          <ApplyNowView
             lang={lang}
             onAddNewSchemes={handleAddNewSchemes}
           />
@@ -277,13 +325,19 @@ export default function App() {
         isOpen={isProfileOpen}
         onClose={() => setIsProfileOpen(false)}
         profile={profile}
-        onSaveProfile={(newProf) => setProfile(newProf)}
+        onSaveProfile={handleSaveProfile}
         lang={lang}
       />
 
       <HelplinesModal
         isOpen={isHelplinesOpen}
         onClose={() => setIsHelplinesOpen(false)}
+        lang={lang}
+      />
+
+      <SupabaseModal
+        isOpen={isSupabaseModalOpen}
+        onClose={() => setIsSupabaseModalOpen(false)}
         lang={lang}
       />
     </div>
